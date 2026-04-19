@@ -2,6 +2,34 @@
 
 All notable changes to Portfolio Manager.
 
+## [0.2.0] - 2026-04-20
+
+### Added
+- **Multi-portfolio support** - Multiple isolated portfolios with access control
+- **X-Portfolio header** - Specify portfolio in API requests
+- **Portfolio access control** via `config.ini` `[portfolios]` section
+- **User's own portfolio** - Automatic access to portfolio named after username
+- **Admin portfolio access** - Admin can access all portfolios automatically
+- **Portfolio data isolation** - Separate CSV files per portfolio in `data/{portfolio}/`
+- **Portfolio-specific exports** - Export filenames include portfolio identifier
+
+### Technical Details
+- `helper_csv.py`: Added portfolio parameter to all database operations
+- `config_handler.py`: Added `get_portfolios_config()`, `check_portfolio_access()`, `get_user_portfolios()`
+- `main.py`: Added `get_portfolio()` dependency for all protected endpoints
+- Data structure: `data/{portfolio}/transactions.csv` for per-portfolio storage
+
+### Access Rules
+1. Admin has access to all portfolios
+2. User automatically has access to own portfolio (named after username)
+3. Named portfolios controlled by `[portfolios]` config section
+4. Empty string "" is the default portfolio (accessible by all)
+
+### API Changes
+- All protected endpoints accept optional `X-Portfolio` header
+- No header = default portfolio ("")
+- `X-Portfolio: {name}` = specific portfolio
+
 ## [0.1.2] - 2026-04-19
 
 ### Added
@@ -60,6 +88,7 @@ All notable changes to Portfolio Manager.
 
 | Test Suite | API Min | API Max |
 |------------|---------|---------|
+| 0.2.0      | 0.2.0   | 0.3.0   |
 | 0.1.0      | 0.1.0   | 0.2.0   |
 
 ## Migration Guide

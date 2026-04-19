@@ -75,9 +75,11 @@ The `config.ini` file is created automatically on first run.
 ```ini
 [DEFAULT]
 app_name = Portfolio Manager
-version = 0.1.2
-debug = false
+version = 1.0.0    # Not used by API (comes from __init__.py)
+debug = false      # Not implemented
 ```
+
+**Note:** The `version` and `debug` settings are defined but not used by the application. The actual API version comes from `__init__.py`.
 
 #### [database]
 ```ini
@@ -125,6 +127,57 @@ format = %(asctime)s - %(name)s - %(levelname)s - %(message)s
 file = logs/portfolio_manager.log
 max_bytes = 10485760           # 10MB
 backup_count = 5
+```
+
+#### [portfolios]
+```ini
+[portfolios]
+# Multi-portfolio configuration
+# Format: portfolio_name = comma-separated list of allowed users
+# Admin has access to all portfolios automatically
+# Empty portfolio name "" is the default portfolio (accessible by all users)
+
+# Named portfolio "default" - only specified users can access
+default = admin, testuser
+
+# Custom portfolios
+warehouse = admin, manager, operator
+sales = admin, sales1, sales2
+```
+
+**Portfolio Access Rules:**
+
+1. **Admin** has access to **all portfolios** automatically
+2. **User's own portfolio** (named after username) - automatic access, no config needed
+3. **Named portfolios** in `[portfolios]` section - only listed users can access
+4. **Empty string "" portfolio** (true default) - accessible by all users when no `X-Portfolio` header is provided
+
+**Important Clarifications:**
+
+| Portfolio | Data File | How to Access | Who Can Access |
+|-----------|-----------|---------------|----------------|
+| Empty `""` | `data/transactions.csv` | No header | All users |
+| Named "default" | `data/default/transactions.csv` | `X-Portfolio: default` | Configured users only |
+| User's own | `data/{username}/transactions.csv` | `X-Portfolio: {username}` | That user only |
+| Custom | `data/{name}/transactions.csv` | `X-Portfolio: {name}` | Configured users |
+
+**Example - New User Access:**
+
+When `user_test` registers, they can immediately use their own portfolio:
+
+```bash
+# Register new user
+curl -X POST http://localhost:8000/auth/register \
+  -d '{"username": "user_test", "password": "secret123"}'
+
+# Login
+curl -X POST http://localhost:8000/auth/login \
+  -d "username=user_test&password=secret123"
+
+# Use own portfolio - works immediately, no config change needed!
+curl -H "Authorization: Bearer $TOKEN" \
+  -H "X-Portfolio: user_test" \
+  "http://localhost:8000/holdings"
 ```
 
 ## Configuration Examples

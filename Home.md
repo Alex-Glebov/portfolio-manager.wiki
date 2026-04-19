@@ -24,8 +24,16 @@ Portfolio Manager is a resource accumulation and warehouse portfolio management 
 
 ## Current Version
 
-**Version:** `0.1.2`  
-**Compatibility:** `0.1.0` - `0.2.0`
+**Version:** `0.2.0`  
+**Compatibility:** `0.2.0` - `0.3.0`
+
+## Features
+
+- **Multi-Portfolio Support** - Multiple isolated portfolios with access control
+- **CSV Database** - Persistent storage with automatic backups  
+- **JWT Authentication** - Secure login with OAuth2
+- **Real-time Holdings** - Portfolio calculations and summaries
+- **Flexible Configuration** - CLI args, env vars, or config file
 
 ## Getting Started
 

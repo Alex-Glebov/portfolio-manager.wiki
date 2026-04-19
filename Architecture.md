@@ -97,10 +97,52 @@ CSV-specific implementation:
 
 ### 5. Data Layer
 
-Simple CSV files:
-- `data/transactions.csv` - Transaction records
-- `data/users.csv` - User accounts
-- `data/backups/` - Automatic backups
+Simple CSV files with multi-portfolio support:
+
+**Shared files:**
+- `data/users.csv` - User accounts (shared across all portfolios)
+
+**Per-portfolio files:**
+- `data/transactions.csv` - Default portfolio (empty name "")
+- `data/backups/` - Default portfolio backups
+- `data/{portfolio}/transactions.csv` - Named portfolio data
+- `data/{portfolio}/backups/` - Named portfolio backups
+
+**Portfolio Isolation:**
+
+Each portfolio is completely isolated with its own directory:
+
+```
+data/
+├── users.csv                    # Shared user database
+├── transactions.csv             # Default portfolio ("")
+├── backups/                   # Default portfolio backups
+│
+├── warehouse/                 # "warehouse" portfolio
+│   ├── transactions.csv
+│   └── backups/
+│
+├── sales/                     # "sales" portfolio  
+│   ├── transactions.csv
+│   └── backups/
+│
+└── {username}/                # User's own portfolio
+    ├── transactions.csv
+    └── backups/
+```
+
+**Portfolio Access Control:**
+
+The `get_portfolio()` dependency in `main.py`:
+1. Reads `X-Portfolio` header (optional)
+2. Validates user has access via `check_portfolio_access()`
+3. Returns portfolio name for database operations
+
+Access rules implemented in `config_handler.py`:
+- Admin: full access
+- Own portfolio: automatic access
+- Named portfolios: configured in `[portfolios]` section
+- Default "": all users
 
 ## Configuration Management
 
